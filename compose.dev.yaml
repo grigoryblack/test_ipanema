@@ -1,0 +1,22 @@
+services:
+  web:
+    # Recreate the proxy when switching modes to refresh the upstream address.
+    environment:
+      SLOTLY_MODE: development
+    depends_on:
+      application:
+        condition: service_healthy
+        restart: true
+  application:
+    build:
+      target: development
+    environment:
+      WATCHPACK_POLLING: "500"
+    volumes:
+      - ./src:/app/src
+      - ./prisma:/app/prisma:ro
+      - ./prisma.config.ts:/app/prisma.config.ts:ro
+    tmpfs:
+      - /app/src/generated:uid=1000,gid=1000,mode=0755
+    healthcheck:
+      start_period: 30s

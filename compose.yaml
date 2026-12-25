@@ -1,0 +1,52 @@
+name: slotly
+services:
+  web:
+    image: nginx:alpine
+    ports: ["127.0.0.1:${SLOTLY_PORT:-8080}:80"]
+    volumes:
+      - ./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      application:
+        condition: service_healthy
+    restart: unless-stopped
+  application:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://slotly:slotly@database:5432/slotly
+      WEBHOOK_URL: http://events:4010/events
+    depends_on:
+      database:
+        condition: service_healthy
+      events:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/api/account').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      retries: 15
+    restart: unless-stopped
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: slotly
+      POSTGRES_USER: slotly
+      POSTGRES_PASSWORD: slotly
+    volumes: ["calendar-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U slotly -d slotly"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+  events:
+    image: node:24-alpine
+    command: ["node","/webhook.mjs"]
+    volumes:
+      - ./infra/webhook.mjs:/webhook.mjs:ro
+      - webhook-events:/events
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4010/health')"]
+      interval: 3s
+      retries: 15
+    restart: unless-stopped
+volumes:
+  calendar-data:
+  webhook-events:

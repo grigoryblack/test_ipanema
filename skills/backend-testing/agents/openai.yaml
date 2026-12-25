@@ -1,0 +1,4 @@
+interface:
+  display_name: "Backend Testing"
+  short_description: "Slotly · разработка и проверки backend-testing"
+  default_prompt: "Примени $backend-testing к задаче в проекте Slotly согласно AGENTS.md."

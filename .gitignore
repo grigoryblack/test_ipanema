@@ -1,0 +1,10 @@
+node_modules
+.next
+.env*
+!.env.example
+.idea
+*.tsbuildinfo
+.pnpm-store
+test-results
+playwright-report
+src/generated

@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         String     @id @default(uuid())
+  phone      String     @unique
+  name       String
+  sessions   Session[]
+  businesses Business[]
+  bookings   Booking[]
+}
+
+model Session {
+  id      String   @id
+  expires DateTime
+  userId  String
+  user    User     @relation(fields: [userId], references: [id])
+}
+
+model Business {
+  id       String    @id @default(uuid())
+  ownerId  String
+  owner    User      @relation(fields: [ownerId], references: [id])
+  slug     String    @unique
+  name     String
+  zone     String
+  days     Int
+  lead     Int
+  schedule Json
+  bookings Booking[]
+}
+
+model Booking {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id])
+  start      DateTime
+  active     Boolean  @default(true)
+  delivered  Boolean  @default(false)
+
+  @@index([businessId, start, active])
+  @@index([userId, start])
+}
