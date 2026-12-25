@@ -5,7 +5,7 @@ import { Badge } from "@/shared/ui/badge/badge";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
-  QueryClient,
+  useMutation,
   QueryClientProvider,
   useQuery,
 } from "@tanstack/react-query";
@@ -14,6 +14,7 @@ import type { Account } from "@/shared/booking.types";
 import { Auth, Preview } from "@/features/auth";
 import { Dashboard } from "@/features/dashboard";
 import { PublicCalendar } from "@/features/calendar";
+import { createQueryClient } from "@/shared/lib/query-client";
 import { api } from "@/shared/lib/api";
 import type { ScreenProps } from "./screen.types";
 
@@ -34,6 +35,14 @@ const Content = (props: ScreenProps) => {
     queryKey: ["account"],
     queryFn: () => api<Account | null>("account"),
     initialData: initial,
+  });
+
+  const logout = useMutation({
+    mutationFn: async () => {
+      await api("logout", {});
+
+      location.replace("/login");
+    },
   });
 
   // При изменении сессии в другой вкладке заново проверяем маршрут на сервере.
@@ -59,10 +68,8 @@ const Content = (props: ScreenProps) => {
               size="icon"
               variant="outline"
               aria-label="Выйти"
-              onClick={async () => {
-                await api("logout", {});
-                location.replace("/login");
-              }}
+              disabled={logout.isPending}
+              onClick={() => logout.mutate()}
             >
               <LogOut size={17} />
             </Button>
@@ -110,7 +117,7 @@ const Content = (props: ScreenProps) => {
 
 /** Изолирует кеш данных на экземпляр приложения. */
 export const Screen = (props: ScreenProps) => {
-  const [client] = useState(() => new QueryClient());
+  const [client] = useState(createQueryClient);
 
   return (
     <QueryClientProvider client={client}>

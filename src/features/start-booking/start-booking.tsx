@@ -84,8 +84,6 @@ export const StartBooking = (props: StartBookingProps) => {
             />
           </Label>
 
-          {lookup.error && <p role="alert">{lookup.error.message}</p>}
-
           <Button disabled={lookup.isPending}>Открыть календарь</Button>
         </form>
       )}

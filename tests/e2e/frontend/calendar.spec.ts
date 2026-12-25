@@ -17,7 +17,7 @@ test("создание бизнеса и получение ссылки", async
   await page.getByLabel("Код подтверждения").fill("9999");
   await page.getByText("Продолжить").click();
   await expect(
-    page.getByRole("alert").filter({ hasText: "Неверный код" }),
+    page.locator('[data-slot="toast"]').filter({ hasText: "Неверный код" }),
   ).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
   await register(page);

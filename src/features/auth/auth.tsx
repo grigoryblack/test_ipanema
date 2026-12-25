@@ -81,8 +81,6 @@ export const Auth = (props: AuthProps) => {
         </Label>
       )}
 
-      {submit.error && <p role="alert">{submit.error.message}</p>}
-
       <Button
         variant="default"
         size="lg"
@@ -134,7 +132,7 @@ export const Preview = () => (
       </div>
     </div>
 
-    <div className="toast">
+    <div className="preview-toast">
       <Check /> Запись подтверждена
     </div>
   </aside>

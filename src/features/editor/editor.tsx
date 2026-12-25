@@ -259,8 +259,6 @@ export const Editor = (props: EditorProps) => {
           </div>
         ))}
 
-      {save.error && <p role="alert">{save.error.message}</p>}
-
       <Button
         variant="default"
         size="lg"

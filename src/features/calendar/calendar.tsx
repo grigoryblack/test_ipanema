@@ -32,7 +32,7 @@ export const PublicCalendar = (props: CalendarProps) => {
 
   const [date, setDate] = useState("");
 
-  const { data, refetch, error } = useQuery({
+  const { data, refetch } = useQuery({
     queryKey: ["slots", slug],
     initialData: calendar,
     queryFn: () => api<Calendar>("calendar?slug=" + slug),
@@ -95,8 +95,6 @@ export const PublicCalendar = (props: CalendarProps) => {
         60 минут · Ваше время (
         {Intl.DateTimeFormat().resolvedOptions().timeZone}) · Бизнес ({zone})
       </p>
-
-      {error && <p role="alert">Не удалось обновить расписание</p>}
 
       {!active ? (
         <p>Свободного времени пока нет</p>
@@ -164,15 +162,12 @@ export const PublicCalendar = (props: CalendarProps) => {
         </div>
       )}
 
-      {switchAccount.error && <p role="alert">{switchAccount.error.message}</p>}
-
       {selected && !initial && <Auth done={done} />}
 
-      {booking.error && (
-        <p role="alert">
-          {conflict
-            ? "У вас уже есть запись в другом бизнесе в это время. Записаться всё равно?"
-            : booking.error.message}
+      {selected && conflict && (
+        <p role="alert" className="text-sm">
+          У вас уже есть запись в другом бизнесе в это время. Записаться всё
+          равно?
         </p>
       )}
 

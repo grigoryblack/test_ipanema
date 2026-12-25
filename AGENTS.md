@@ -4,8 +4,8 @@
 
 | Область | Реализация | Проверка |
 | --- | --- | --- |
-| Интерфейс, формы, клиентское состояние | [frontend](skills/frontend/SKILL.md) | [frontend-testing](skills/frontend-testing/SKILL.md) |
-| API, авторизация, БД, бизнес-логика | [backend](skills/backend/SKILL.md) | [backend-testing](skills/backend-testing/SKILL.md) |
+| Интерфейс, формы, клиентское состояние | [frontend](.agents/frontend/SKILL.md) | [frontend-testing](.agents/frontend-testing/SKILL.md) |
+| API, авторизация, БД, бизнес-логика | [backend](.agents/backend/SKILL.md) | [backend-testing](.agents/backend-testing/SKILL.md) |
 
 При изменении поведения используй обе инструкции соответствующей строки. При изменении контракта или сквозного сценария используй все четыре. Сверься с актуальной спецификацией OpenSpec, если она есть.
 

@@ -16,6 +16,7 @@
     "test:e2e:backend": "playwright test tests/e2e/backend"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
     "@radix-ui/react-label": "2.1.17",

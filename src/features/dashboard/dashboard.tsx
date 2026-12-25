@@ -1,3 +1,4 @@
+import { notifyError } from "@/shared/ui/toast";
 import { useSearchParams } from "next/navigation";
 import { StartBooking } from "@/features/start-booking";
 import {
@@ -65,8 +66,6 @@ const Visits = (props: ListProps) => {
           )}
         </div>
       ))}
-
-      {cancel.error && <p role="alert">{cancel.error.message}</p>}
     </div>
   );
 };
@@ -80,11 +79,7 @@ export const Dashboard = (props: DashboardProps) => {
   const search = useSearchParams();
 
   const [view, show] = useState(() =>
-    search.get("visits") === "1"
-      ? "Мои записи"
-      : id
-        ? "Клиенты"
-        : "Расписание",
+    search.get("visits") === "1" ? "Мои записи" : id ? "Клиенты" : "Расписание",
   );
 
   const [copied, copy] = useState(false);
@@ -159,8 +154,17 @@ export const Dashboard = (props: DashboardProps) => {
               <Button
                 variant="outline"
                 onClick={async () => {
-                  await navigator.clipboard.writeText(location.origin + link);
-                  copy(true);
+                  try {
+                    await navigator.clipboard.writeText(location.origin + link);
+
+                    copy(true);
+                  } catch {
+                    notifyError(
+                      new Error(
+                        "Не удалось скопировать ссылку. Скопируйте её вручную.",
+                      ),
+                    );
+                  }
                 }}
               >
                 <Copy size={15} />
