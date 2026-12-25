@@ -38,10 +38,7 @@ export const businessSchema = z.object({
     .string()
     .refine(
       (zone) =>
-        zone === "UTC" ||
-        Intl.supportedValuesOf("timeZone").includes(zone) ||
-        zone === "Asia/Yerevan" ||
-        zone === "Europe/Kyiv",
+        zone === "UTC" || Intl.supportedValuesOf("timeZone").includes(zone),
       "Неизвестный часовой пояс",
     ),
   days: z.number().int().min(1).max(365),

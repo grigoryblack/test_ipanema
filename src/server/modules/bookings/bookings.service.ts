@@ -5,14 +5,13 @@ import {
   businessSchema,
   loginSchema,
 } from "@/shared/booking.schema";
-import { DAY, HOUR, TEST_CODE } from "@/shared/booking.constants";
+import { DAY, HOUR, OVERLAP_CODE, TEST_CODE } from "@/shared/booking.constants";
 import { availability, conflicts } from "@/shared/time.utils";
-import type { Business } from "@/shared/booking.types";
-import { lock } from "./bookings.repository";
+import { lock, toSettings } from "./bookings.repository";
 
 /** Возвращает клиенту безопасное описание ошибки. */
-export const reject = (error: string, status = 409): never => {
-  throw Response.json({ error }, { status });
+export const reject = (error: string, status = 409, code?: string): never => {
+  throw Response.json({ error, ...(code ? { code } : {}) }, { status });
 };
 
 /** Проверяет тестовый код, запрашивает имя только для нового номера. */
@@ -36,6 +35,8 @@ export const login = async (input: unknown) => {
   const expires = new Date(Date.now() + 30 * DAY);
 
   const id = crypto.randomUUID();
+
+  await db.session.deleteMany({ where: { expires: { lt: new Date() } } });
 
   await db.session.create({ data: { id, expires, userId: user.id } });
   (await cookies()).set("sid", id, {
@@ -130,14 +131,18 @@ export const book = async (userId: string, input: unknown) => {
     const used = busy.filter((r) => r.businessId === b.id);
 
     if (
-      !availability(
-        b as unknown as Business,
-        used.map((r) => +r.start),
-      ).some((s) => s.start === instant.toISOString())
+      !availability(toSettings(b), used.map((r) => +r.start)).some(
+        (s) => s.start === instant.toISOString(),
+      )
     )
       return reject("Время недоступно. Выберите другой сеанс");
 
-    if (own.length && !confirm) return reject("OVERLAP");
+    if (own.length && !confirm)
+      return reject(
+        "У вас уже есть запись в это время в другом бизнесе",
+        409,
+        OVERLAP_CODE,
+      );
 
     return tx.booking.create({
       data: { businessId: b.id, start: instant, userId },

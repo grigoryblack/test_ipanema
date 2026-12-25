@@ -59,12 +59,18 @@ const Day = (props: DayProps) => {
 
             <NativeSelect
               aria-label="Формат"
-              value={item.capacity === 1 ? 1 : 2}
+              value={item.capacity}
               onChange={(e) => patch({ capacity: +e.target.value })}
             >
               <NativeSelectOption value={1}>Индивидуальный</NativeSelectOption>
 
               <NativeSelectOption value={2}>Групповой</NativeSelectOption>
+
+              {item.capacity > 2 && (
+                <NativeSelectOption value={item.capacity}>
+                  Групповой · {item.capacity} мест
+                </NativeSelectOption>
+              )}
             </NativeSelect>
 
             {item.capacity !== 1 && (
@@ -129,6 +135,7 @@ export const Editor = (props: EditorProps) => {
 
   return (
     <form
+      className="form"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate();

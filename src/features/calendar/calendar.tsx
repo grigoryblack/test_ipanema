@@ -11,7 +11,8 @@ import { create } from "zustand";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { Calendar } from "@/shared/booking.types";
 import type { Selection, CalendarProps } from "./calendar.types";
-import { api } from "@/shared/lib/api";
+import { api, type ApiError } from "@/shared/lib/api";
+import { OVERLAP_CODE } from "@/shared/booking.constants";
 import { Auth } from "@/features/auth";
 
 /** Сохраняет выбор при появлении формы авторизации. */
@@ -85,7 +86,7 @@ export const PublicCalendar = (props: CalendarProps) => {
 
   const selected = visible.some((slot) => slot.start === start);
 
-  const conflict = booking.error?.message === "OVERLAP";
+  const conflict = (booking.error as ApiError | null)?.code === OVERLAP_CODE;
 
   return (
     <Card className="card" suppressHydrationWarning>

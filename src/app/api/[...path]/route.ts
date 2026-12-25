@@ -13,19 +13,45 @@ import {
   reject,
 } from "@/server/modules/bookings/bookings.service";
 
+/** Преобразует исключение в JSON-ответ API. */
+const failure = (e: unknown) => {
+  if (e instanceof Response) return e;
+
+  if (e instanceof z.ZodError || e instanceof SyntaxError)
+    return Response.json(
+      {
+        error:
+          e instanceof z.ZodError ? e.issues[0].message : "Некорректный JSON",
+      },
+      { status: 400 },
+    );
+
+  if (e instanceof Error && "code" in e && e.code === "P2002")
+    return Response.json({ error: "Ссылка уже занята" }, { status: 409 });
+
+  console.error(e instanceof Error ? e.name : "API error");
+
+  return Response.json({ error: "Ошибка сервера" }, { status: 500 });
+};
+
 /** Получает кабинет или публичные слоты. */
 export const GET = async (request: Request) => {
-  const url = new URL(request.url);
+  try {
+    const url = new URL(request.url);
 
-  if (url.pathname === "/api/account") return Response.json(await account());
+    if (url.pathname === "/api/account")
+      return Response.json(await account());
 
-  if (url.pathname === "/api/calendar") {
-    const result = await calendar(url.searchParams.get("slug") ?? "");
+    if (url.pathname === "/api/calendar") {
+      const result = await calendar(url.searchParams.get("slug") ?? "");
 
-    if (result) return Response.json(result);
+      if (result) return Response.json(result);
+    }
+
+    return Response.json({ error: "Не найдено" }, { status: 404 });
+  } catch (e) {
+    return failure(e);
   }
-
-  return Response.json({ error: "Не найдено" }, { status: 404 });
 };
 
 /** Единая проверка доступа и обработка ошибок мутаций. */
@@ -62,22 +88,6 @@ export const POST = async (request: Request) => {
 
     return reject("Не найдено", 404);
   } catch (e) {
-    if (e instanceof Response) return e;
-
-    if (e instanceof z.ZodError || e instanceof SyntaxError)
-      return Response.json(
-        {
-          error:
-            e instanceof z.ZodError ? e.issues[0].message : "Некорректный JSON",
-        },
-        { status: 400 },
-      );
-
-    if (e instanceof Error && "code" in e && e.code === "P2002")
-      return Response.json({ error: "Ссылка уже занята" }, { status: 409 });
-
-    console.error(e instanceof Error ? e.name : "API error");
-
-    return Response.json({ error: "Ошибка сервера" }, { status: 500 });
+    return failure(e);
   }
 };

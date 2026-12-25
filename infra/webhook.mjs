@@ -15,7 +15,16 @@ const receive = async (req, res) => {
   }
   try {
     let raw = "";
-    for await (const chunk of req) raw += chunk;
+    let size = 0;
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > 65536) {
+        res.writeHead(413).end();
+        req.destroy();
+        return;
+      }
+      raw += chunk;
+    }
     const event = JSON.parse(raw);
     if (!/^[a-f0-9-]{36}$/.test(event.id)) throw Error();
     if (!demo) {

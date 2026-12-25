@@ -98,5 +98,3 @@ export const conflicts = (b: Settings, starts: number[]) => {
     .map(([t]) => local(t, b.zone));
 };
 
-/** Соседние сеансы не пересекаются. */
-export const overlaps = (a: number, b: number) => Math.abs(a - b) < HOUR;

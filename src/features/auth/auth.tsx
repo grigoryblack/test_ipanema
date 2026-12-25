@@ -37,7 +37,11 @@ export const Auth = (props: AuthProps) => {
   });
 
   return (
-    <form method="post" onSubmit={handleSubmit((data) => submit.mutate(data))}>
+    <form
+      className="form"
+      method="post"
+      onSubmit={handleSubmit((data) => submit.mutate(data))}
+    >
       <Label className="grid gap-2 leading-snug">
         Номер телефона
         <Input

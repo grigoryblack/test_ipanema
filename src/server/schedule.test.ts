@@ -4,7 +4,6 @@ import {
   availability,
   conflicts,
   daySlots,
-  overlaps,
 } from "@/shared/time.utils";
 
 const interval = { from: "09:30", to: "13:00", capacity: 2 };
@@ -46,8 +45,6 @@ it("не допускает пересечение интервалов", () =>
       schedule: { 1: [interval, interval] },
     }).success,
   ).toBe(false));
-it("разрешает соседние слоты", () =>
-  expect(overlaps(first, first + 3600000)).toBe(false));
 it("пропускает отсутствующий час", () =>
   expect(
     daySlots(

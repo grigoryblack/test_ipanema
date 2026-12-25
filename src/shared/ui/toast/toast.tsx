@@ -4,6 +4,8 @@ import { Toast } from "@base-ui/react/toast";
 import { CircleAlert, X } from "lucide-react";
 
 import { Button } from "../button/button";
+import { OVERLAP_CODE } from "@/shared/booking.constants";
+import type { ApiError } from "@/shared/lib/api";
 
 /** Единый менеджер для React Query и обработчиков интерфейса. */
 export const toast = Toast.createToastManager();
@@ -17,7 +19,7 @@ export const notifyError = (error: unknown) => {
         ? error.message
         : "Не удалось выполнить действие. Попробуйте ещё раз.";
 
-  if (message === "OVERLAP") return;
+  if ((error as ApiError | null)?.code === OVERLAP_CODE) return;
 
   toast.add({
     id: "error-" + message,

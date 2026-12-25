@@ -2,7 +2,7 @@
   "name": "slotly",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "npm run generate && next dev",
     "docker:dev": "sh infra/dev.sh",
     "docker:prod": "docker compose up -d --build --wait",
     "generate": "prisma generate",

@@ -1,8 +1,22 @@
 import { cookies } from "next/headers";
 import { db } from "../../database";
 import { availability } from "@/shared/time.utils";
+import { businessSchema } from "@/shared/booking.schema";
+import { HISTORY } from "@/shared/booking.constants";
 import type { Account, Business, Calendar } from "@/shared/booking.types";
 import type { Prisma } from "@/generated/prisma/client";
+import type { Business as BusinessRow } from "@/generated/prisma/client";
+
+/** Проверяет сохранённое расписание и собирает настройки без лишних полей строки. */
+export const toSettings = (b: BusinessRow): Business => ({
+  id: b.id,
+  name: b.name,
+  slug: b.slug,
+  zone: b.zone,
+  days: b.days,
+  lead: b.lead,
+  schedule: businessSchema.shape.schedule.parse(b.schedule),
+});
 
 /** Читает только непросроченную сессию. */
 export const current = async () => {
@@ -29,23 +43,33 @@ export const account = async (): Promise<Account | null> => {
     orderBy: { name: "asc" },
   });
 
+  const since = new Date(Date.now() - HISTORY);
+
   const rows = await db.booking.findMany({
     where: {
       active: true,
+      start: { gte: since },
       OR: [{ userId: user.id }, { business: { ownerId: user.id } }],
     },
     include: { business: true, user: true },
-    orderBy: { start: "asc" },
   });
 
   const result: Account = {
     name: user.name,
-    businesses: businesses as unknown as Business[],
+    businesses: businesses.map(toSettings),
     visits: [],
     incoming: [],
   };
 
-  for (const row of rows) {
+  const upcoming = rows
+    .filter((r) => +r.start >= Date.now())
+    .sort((a, b) => +a.start - +b.start);
+
+  const past = rows
+    .filter((r) => +r.start < Date.now())
+    .sort((a, b) => +b.start - +a.start);
+
+  for (const row of [...upcoming, ...past]) {
     const visit = {
       id: row.id,
       start: row.start.toISOString(),
@@ -82,10 +106,7 @@ export const calendar = async (slug: string): Promise<Calendar | null> => {
     name: b.name || slug,
     slug,
     zone: b.zone,
-    slots: availability(
-      b as unknown as Business,
-      rows.map((r) => +r.start),
-    ),
+    slots: availability(toSettings(b), rows.map((r) => +r.start)),
   };
 };
 

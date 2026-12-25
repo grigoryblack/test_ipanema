@@ -1,12 +1,12 @@
-import type { Settings } from "@/shared/booking.types";
+import type { Business } from "@/shared/booking.types";
 
 export type EditorProps = {
-  business?: Settings;
+  business?: Business;
   done: (id: string) => Promise<void>;
 };
 
 export type DayProps = {
   day: string;
-  items: Settings["schedule"][string];
+  items: Business["schedule"][string];
   change: (items: DayProps["items"]) => void;
 };

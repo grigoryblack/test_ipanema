@@ -149,8 +149,8 @@ it("проверяет права, группу, согласие на пере�
   expect(result.status).toBe(201);
   const other = { ...visit, slug: "second" };
 
-  expect(await (await post("bookings", other)).json()).toEqual({
-    error: "OVERLAP",
+  expect(await (await post("bookings", other)).json()).toMatchObject({
+    code: "OVERLAP",
   });
   expect((await post("bookings", { ...other, confirm: true })).status).toBe(
     201,

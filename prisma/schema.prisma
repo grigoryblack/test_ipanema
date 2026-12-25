@@ -34,6 +34,8 @@ model Business {
   lead     Int
   schedule Json
   bookings Booking[]
+
+  @@index([ownerId])
 }
 
 model Booking {

@@ -155,7 +155,7 @@ summary {
 [data-slot="button"] {
   cursor: pointer;
 }
-form,
+.form,
 .card,
 details[open] {
   display: grid;

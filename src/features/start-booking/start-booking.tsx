@@ -52,7 +52,7 @@ export const StartBooking = (props: StartBookingProps) => {
 
       {open && (
         <form
-          className="rounded-xl border p-4"
+          className="form rounded-xl border p-4"
           onSubmit={(event) => {
             event.preventDefault();
 

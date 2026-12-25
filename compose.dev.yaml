@@ -16,6 +16,7 @@ services:
       - ./src:/app/src
       - ./prisma:/app/prisma:ro
       - ./prisma.config.ts:/app/prisma.config.ts:ro
+      - ./next.config.ts:/app/next.config.ts:ro
     tmpfs:
       - /app/src/generated:uid=1000,gid=1000,mode=0755
     healthcheck:

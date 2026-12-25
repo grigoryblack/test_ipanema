@@ -20,7 +20,10 @@ it("предупреждает о пересечении и допускает �
   };
   const fetcher = vi.fn(async (path: string) =>
     path.includes("bookings")
-      ? Response.json({ error: "OVERLAP" }, { status: 409 })
+      ? Response.json(
+          { error: "У вас уже есть запись", code: "OVERLAP" },
+          { status: 409 },
+        )
       : Response.json(calendar),
   );
   vi.stubGlobal("fetch", fetcher);
