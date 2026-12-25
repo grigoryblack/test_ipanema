@@ -1,5 +1,8 @@
 import { createServer } from "node:http";
 import { writeFile } from "node:fs/promises";
+
+const demo = process.env.WEBHOOK_DEMO === "true";
+
 /** Локальный приёмник хранит по одному событию на запись. */
 const receive = async (req, res) => {
   if (req.url === "/health") {
@@ -15,11 +18,14 @@ const receive = async (req, res) => {
     for await (const chunk of req) raw += chunk;
     const event = JSON.parse(raw);
     if (!/^[a-f0-9-]{36}$/.test(event.id)) throw Error();
-    await writeFile("/events/" + event.id + ".json", raw, { mode: 0o600 });
+    if (!demo) {
+      await writeFile("/events/" + event.id + ".json", raw, { mode: 0o600 });
+    }
+
     console.log("booking.created", event.id);
     res.writeHead(204).end();
   } catch {
     res.writeHead(400).end();
   }
 };
-createServer(receive).listen(4010);
+createServer(receive).listen(4010, demo ? "127.0.0.1" : "0.0.0.0");

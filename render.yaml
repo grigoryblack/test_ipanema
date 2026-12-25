@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: slotly-booking-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: commit
+    dockerfilePath: ./Dockerfile
+    dockerCommand: bash /app/infra/render-start.sh
+    healthCheckPath: /api/account
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: slotly-db
+          property: connectionString
+      - key: SECURE_COOKIE
+        value: "true"
+      - key: WEBHOOK_URL
+        value: http://127.0.0.1:4010/events
+      - key: WEBHOOK_DEMO
+        value: "true"
+
+databases:
+  - name: slotly-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17"
+    databaseName: slotly
+    user: slotly
+    ipAllowList: []
